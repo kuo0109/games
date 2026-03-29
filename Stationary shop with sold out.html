@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids' Super Fun Stationery Shop!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-play-blue: #a3d8f4;
+            --panel-soft-blue: #e0f2fe;
+            --border-chunky: #555;
+            --btn-orange: #ff9f43;
+            --btn-green: #2ecc71;
+            --btn-red: #e74c3c;
+            --ribbon-shiny: #f1c40f;
+            --eraser-pink: #ffafbd;
+        }
+
+        body {
+            font-family: 'Fredoka One', cursive;
+            background-color: #fdf2e9;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIj48ZyBmaWxsPSIjZjhlM2M0IiBmaWxsLW9wYWNpdHk9IjAuNSI+PHBhdGggZD0iTTAgMGg0MHY0MEgwem00MCA0MGg0MHY0MEg0MHpNMCA0MGg0MHY0MEgwem00MCAwaDQwdjQwSDQweiIvPjwvZz48L3N2Zz4=');
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; overflow: hidden;
+        }
+
+        .shop-container {
+            background-color: var(--bg-play-blue);
+            width: 1100px; padding: 50px; border-radius: 60px; border: 8px solid var(--border-chunky);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2); position: relative;
+        }
+
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .wallet { background: white; border: 4px solid var(--border-chunky); padding: 15px 30px; border-radius: 20px; font-size: 28px; display: flex; align-items: center; gap: 15px; }
+        .wallet::before { content: '🐻'; font-size: 40px; }
+        .shop-title { color: white; font-size: 36px; text-shadow: 3px 3px 0px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 15px; }
+
+        .main-content { display: flex; gap: 40px; }
+        .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; flex-grow: 1; }
+
+        .item-card {
+            background-color: var(--panel-soft-blue); border: 4px solid var(--border-chunky);
+            border-radius: 30px; padding: 20px; display: flex; align-items: center; position: relative; overflow: hidden;
+        }
+
+        /* Sold Out Stamp Styling */
+        .sold-out-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.7); display: none; justify-content: center;
+            align-items: center; z-index: 20; pointer-events: none;
+        }
+        .stamp-text {
+            color: var(--btn-red); font-size: 40px; border: 8px double var(--btn-red);
+            padding: 10px; transform: rotate(-15deg); font-weight: bold; background: white;
+        }
+
+        .update-ribbon {
+            position: absolute; top: 20px; right: -40px; background: var(--ribbon-shiny);
+            padding: 6px 50px; transform: rotate(45deg); border: 2px solid white; font-size: 14px;
+        }
+
+        .item-img-box { background: white; border: 4px solid var(--border-chunky); border-radius: 25px; width: 140px; height: 140px; display: flex; justify-content: center; align-items: center; font-size: 90px; }
+
+        /* Item Shapes */
+        .eraser-icon { width: 90px; height: 45px; background: var(--eraser-pink); border: 4px solid var(--border-chunky); clip-path: polygon(0% 0%, 90% 0%, 100% 100%, 10% 100%); transform: rotate(-10deg); }
+        .marker-icon { width: 90px; height: 40px; background: #00a8ff; border: 4px solid #333; border-radius: 8px; position: relative; transform: rotate(-45deg); }
+        .marker-icon::before { content: ''; position: absolute; left: -18px; top: 5px; width: 16px; height: 25px; background: #0077c2; border: 4px solid #333; border-radius: 4px; }
+        .ruler-icon { width: 110px; height: 25px; background: #f39c12; border: 4px solid var(--border-chunky); transform: rotate(-30deg); display: flex; justify-content: center; align-items: center; }
+
+        .item-info { flex-grow: 1; text-align: center; }
+        .item-name { font-size: 28px; margin: 0; color: #333; }
+        .item-price { font-size: 30px; margin: 10px 0; color: #333; }
+
+        .buy-btn {
+            background-color: var(--btn-orange); border: 4px solid var(--border-chunky); padding: 10px 35px;
+            border-radius: 15px; cursor: pointer; font-family: 'Fredoka One'; font-size: 20px; color: white;
+            box-shadow: 0 4px 0px #d35400; transition: transform 0.1s;
+        }
+        .buy-btn:active { transform: translateY(2px); box-shadow: 0 2px 0px #d35400; }
+
+        /* Receipt */
+        .receipt-container {
+            background: white; width: 320px; padding: 35px; border-radius: 10px;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 98%, 97% 100%, 94% 98%, 91% 100%, 88% 98%, 85% 100%, 82% 98%, 79% 100%, 76% 98%, 73% 100%, 70% 98%, 67% 100%, 64% 98%, 61% 100%, 58% 98%, 55% 100%, 52% 98%, 49% 100%, 46% 98%, 43% 100%, 40% 98%, 37% 100%, 34% 98%, 31% 100%, 28% 98%, 25% 100%, 22% 98%, 19% 100%, 16% 98%, 13% 100%, 10% 98%, 7% 100%, 4% 98%, 0% 100%);
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.05);
+        }
+        .receipt-line { display: flex; justify-content: space-between; font-family: monospace; font-size: 20px; margin-bottom: 8px; }
+
+        .footer-controls { display: flex; justify-content: flex-end; gap: 25px; margin-top: 35px; }
+        .footer-btn { border: 4px solid var(--border-chunky); padding: 15px 30px; border-radius: 20px; font-family: 'Fredoka One'; cursor: pointer; color: white; font-size: 18px; }
+
+        .clear-btn { background-color: var(--btn-red); box-shadow: 0 4px 0px #c0392b; }
+        .reset-btn { background-color: var(--btn-green); box-shadow: 0 4px 0px #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="shop-container">
+    <div class="header-row">
+        <div class="wallet">WALLET: $<span id="balance">50</span></div>
+        <div class="shop-title">STATIONERY SHOP 🛒</div>
+        <div style="width:100px"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="items-grid">
+            <div class="item-card" data-price="5">
+                <div class="sold-out-overlay"><div class="stamp-text">SOLD OUT</div></div>
+                <div class="item-img-box">✏️</div>
+                <div class="item-info"><p class="item-name">Pencil</p><p class="item-price">$5</p><button class="buy-btn" onclick="add('Pencil', 5)">BUY</button></div>
+            </div>
+            <div class="item-card" data-price="7">
+                <div class="sold-out-overlay"><div class="stamp-text">SOLD OUT</div></div>
+                <div class="update-ribbon">NEW</div>
+                <div class="item-img-box"><div class="marker-icon"></div></div>
+                <div class="item-info"><p class="item-name">Marker</p><p class="item-price">$7</p><button class="buy-btn" onclick="add('Marker', 7)">BUY</button></div>
+            </div>
+            <div class="item-card" data-price="5">
+                <div class="sold-out-overlay"><div class="stamp-text">SOLD OUT</div></div>
+                <div class="item-img-box"><div class="eraser-icon"></div></div>
+                <div class="item-info"><p class="item-name">Eraser</p><p class="item-price">$5</p><button class="buy-btn" onclick="add('Eraser', 5)">BUY</button></div>
+            </div>
+            <div class="item-card" data-price="10">
+                <div class="sold-out-overlay"><div class="stamp-text">SOLD OUT</div></div>
+                <div class="item-img-box">📗</div>
+                <div class="item-info"><p class="item-name">Book</p><p class="item-price">$10</p><button class="buy-btn" onclick="add('Book', 10)">BUY</button></div>
+            </div>
+            <div class="item-card" data-price="7">
+                <div class="sold-out-overlay"><div class="stamp-text">SOLD OUT</div></div>
+                <div class="item-img-box"><div class="ruler-icon"></div></div>
+                <div class="item-info"><p class="item-name">Ruler</p><p class="item-price">$7</p><button class="buy-btn" onclick="add('Ruler', 7)">BUY</button></div>
+            </div>
+            <div class="item-card" data-price="10">
+                <div class="sold-out-overlay"><div class="stamp-text">SOLD OUT</div></div>
+                <div class="update-ribbon">NEW</div>
+                <div class="item-img-box">🖋️</div>
+                <div class="item-info"><p class="item-name">Pen</p><p class="item-price">$10</p><button class="buy-btn" onclick="add('Pen', 10)">BUY</button></div>
+            </div>
+        </div>
+
+        <div class="receipt-container">
+            <div style="text-align:center; font-size:26px; border-bottom:3px solid #000; margin-bottom:20px;">RECEIPT</div>
+            <div id="list" style="flex-grow:1;"></div>
+            <div style="border-top:4px solid #000; padding-top:20px; display:flex; justify-content:space-between; font-size:32px;">
+                <span>TOTAL:</span><span>$<span id="total">0</span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-controls">
+        <button class="footer-btn clear-btn" onclick="clearList()">CLEAR</button>
+        <button class="footer-btn reset-btn" onclick="reset()">RESET GAME</button>
+    </div>
+</div>
+
+<script>
+    let wallet = 50; let total = 0;
+
+    // Mechanical Cash Register Sound
+    function playCashRegister() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // The "Ding"
+        const ding = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        ding.frequency.setValueAtTime(2500, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+        ding.connect(gain); gain.connect(audioCtx.destination);
+        
+        // The "Clink" (Noise burst)
+        const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.1, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < output.length; i++) output[i] = Math.random() * 2 - 1;
+        const clink = audioCtx.createBufferSource();
+        clink.buffer = noiseBuffer;
+        const clinkGain = audioCtx.createGain();
+        clinkGain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        clinkGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+        clink.connect(clinkGain); clinkGain.connect(audioCtx.destination);
+
+        ding.start(); clink.start(audioCtx.currentTime + 0.05);
+        ding.stop(audioCtx.currentTime + 0.5);
+    }
+
+    function updateSoldOut() {
+        document.querySelectorAll('.item-card').forEach(card => {
+            const price = parseInt(card.getAttribute('data-price'));
+            card.querySelector('.sold-out-overlay').style.display = (wallet < price) ? 'flex' : 'none';
+        });
+    }
+
+    function add(name, price) {
+        if (wallet >= price) {
+            playCashRegister();
+            wallet -= price; total += price;
+            document.getElementById('balance').innerText = wallet;
+            document.getElementById('total').innerText = total;
+            const entry = document.createElement('div'); entry.className = 'receipt-line';
+            entry.innerHTML = `<span>${name}...</span> <span>$${price}</span>`;
+            document.getElementById('list').appendChild(entry);
+            updateSoldOut();
+        }
+    }
+
+    function clearList() {
+        document.getElementById('list').innerHTML = ''; total = 0;
+        document.getElementById('total').innerText = '0';
+        updateSoldOut();
+    }
+
+    function reset() {
+        wallet = 50; clearList(); updateSoldOut();
+        document.getElementById('balance').innerText = '50';
+    }
+
+    updateSoldOut(); // Set initial state
+</script>
+</body>
+</html>
